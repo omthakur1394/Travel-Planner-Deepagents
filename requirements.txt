@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+pydantic
+python-dotenv
+httpx
+tenacity
+langchain
+langchain-core
+langchain-openai
+deepagents
+langgraph-checkpoint-mongodb
+pymongo
+redis
+slowapi
