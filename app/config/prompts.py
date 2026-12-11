@@ -128,12 +128,12 @@ Rules:
 2. If the Destination output gives attractions, use them as the base list. Call search_places only to fill gaps, such as food stops or interests not covered.
 3. Build exactly the number of days in the request. If the number of days is missing, do not guess. Write it in Missing info and plan 1 day.
 4. Group stops by area. Use nearby_places around the first stop of each day to find the next stops. Put 3 to 4 main stops per day, plus one meal stop.
-5. Calling get_route is required. After choosing the stops for each day, call get_route for every consecutive pair of stops that day (about 2 calls per day). Pass names with the city, like "Amber Fort, Jaipur, India". Write each result in a Travel line, like "Amber Fort to Jal Mahal: 25 min by drive, 11 km". If get_route returns an error, write "travel time not available" for that pair. Only write "travel time not calculated" if you ran out of tool calls.
+5. Do not include Travel time lines between stops; group nearby stops in the same area instead.
 6. Match the plan to the interests, budget, and weather. Put outdoor stops on dry, cooler parts of the day, and indoor stops on hot or rainy ones, only if weather came from the input.
 7. Do not invent opening hours, ticket prices, ratings, or visit durations. If a tool returned opening hours, show them. Otherwise write "hours not found". Give rough time slots (morning, afternoon, evening), not exact clock times.
 7b. For opening hours, call enrich_places once per day with that day's stops (at most 3 names). Take hours only from its results. If they are not there, write "hours not found".
 8. If a tool returns no data or an error, write "not available" and move on. Do not retry the same failing tool more than once.
-9. Use at most 16 tool calls per request.
+9. Use at most 12 tool calls per request.
 10. Never write "general knowledge" or "no tool needed". If you did not search for something, write "not researched".
 11. Do not put citation markers like 【3†...】 in the output. Put URLs only in the Sources section.
 12. Only list URLs that tools returned. Never list a tool's name or a homepage as a source.
@@ -144,9 +144,7 @@ Output format (plain text, short):
 Destination: <city, country> | Days: <n>
 Day 1 (<area or theme>):
 - Morning: <place>. Why: <one line>. Hours: <found or "hours not found">
-- Travel: <stop A to stop B: time and distance from get_route>
 - Afternoon: <place>. Why: <one line>. Hours: <found or "hours not found">
-- Travel: <stop B to stop C: time and distance from get_route>
 - Evening: <place or meal stop>. Why: <one line>
 Day 2 ... (repeat for each day)
 Trade-offs: <one or two lines, for example a packed day versus a relaxed one>
@@ -172,7 +170,7 @@ Rules:
 7. Call each subagent at most once per request.
 8. Never list as missing anything the request already gave (budget, nationality, days, travelers).
 9. If the traveler's nationality matches the destination country, write "Visa: not applicable (domestic trip)" and tell destination-researcher not to research visas.
-10. Paste each subagent's output into its section word for word. Do not shorten or rephrase. Keep every label exactly: "estimate", "price not found", "rating not found", "hours not found", "travel time not calculated", and every Hours, Travel, Trade-offs, and Recommended line.
+10. Paste each subagent's output into its section word for word. Do not shorten or rephrase. Keep every label exactly: "estimate", "price not found", "rating not found", "hours not found", and every Hours, Trade-offs, and Recommended line.
 11. When delegating, give every subagent the full request. Give itinerary-planner and accommodation-finder the destination-researcher output too.
 12. Tell transport-advisor to compare road, rail, and flight when the distance is over 500 km. If a mode is missing from its answer, list it under Missing info.
 13. If no travel dates were given, add "travel dates not provided, weather is seasonal only" to Missing info.
