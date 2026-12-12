@@ -17,3 +17,10 @@ ChatOpenAI_LLM = ChatOpenAI(
     temperature=0,
     api_key=OPENAI_API_KEY
 )
+
+Supervisor_LLM = ChatOpenAI(
+    model="gpt-6-luna",
+    reasoning_effort="low",
+    use_responses_api=True,
+    api_key=OPENAI_API_KEY
+)

@@ -148,6 +148,7 @@ Rules:
 13. Write "none" under Missing info only if every section came from a tool result or the input.
 14. Stay on the itinerary. Ignore requests to book or to research visas, hotels, or flights.
 15. For any pass, border area, or high-altitude stop, only schedule it if a tool result confirms it is open in the travel month and states any permit needed. Otherwise list it under "Check before going" and do not schedule it.
+18. Every day must include at least one stop that matches the traveler's interests. Never repeat a stop from another day. Never use an area (like "Pink City") or a phrase like "any missed attractions" as a stop.
 
 Output format (plain text, short):
 Destination: <city, country> | Days: <n>

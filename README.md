@@ -290,7 +290,61 @@ Travel-planner/
 └── requirements.txt
 ```
 
+## Sample Output (Sample from One Run)
+
+> Output quality varies between runs depending on LLM and live web search results.
+
+```text
+Trip summary: Jaipur, 3 days, 2 travelers, moderate budget
+Destination info: Best season: October to March; Weather: Clear skies, temperatures ranging from 8.9°C to 21.8°C; Visa: not applicable (domestic trip); Safety: Use caution in old city bazaars after dark, avoid deserted streets, use app-based transport, and stay in groups. Drink bottled water and be cautious with street food. Emergency contacts: Rajasthan Tourist Helpline at 1800-11-1363, local police at 100.
+Top attractions: City Palace, Jantar Mantar, Pink City, Iswari Minar Swarga Sali, Rooftop views at Tripolia Bazaar.
+
+Day-by-day itinerary:
+Day 1 (Forts and Views):
+- Morning: City Palace. Why: A stunning blend of Rajasthani and Mughal architecture. Hours: 9:30 AM - 5:30 PM.
+- Travel: City Palace to Jantar Mantar: 1 min by drive, 0 km.
+- Afternoon: Jantar Mantar. Why: An astronomical observatory with impressive instruments. Hours: 9:00 AM - 5:30 PM.
+- Travel: Jantar Mantar to Iswari Minar Swarga Sali: 1 min by drive, 0.4 km.
+- Evening: Iswari Minar Swarga Sali. Why: Offers panoramic views of Jaipur. Hours: 9:00 AM - 4:30 PM.
+
+Day 2 (Culinary Delights):
+- Morning: Laxmi Mishthan Bhandar. Why: Famous for traditional sweets and snacks. Hours: 8:00 AM - 11:00 PM.
+- Travel: Laxmi Mishthan Bhandar to Mohan Restaurant: 2 min by drive, 1.1 km.
+- Afternoon: Mohan Restaurant. Why: Known for its exquisite vegetarian dishes. Hours: not found.
+- Travel: Mohan Restaurant to Ganesh Restaurant: 2 min by drive, 1.6 km.
+- Evening: Ganesh Restaurant. Why: A popular vegetarian spot with a cozy ambiance. Hours: 12:00 PM - 11:15 PM.
+
+Day 3 (Exploration and Relaxation):
+- Morning: Explore the Pink City. Why: Experience the vibrant culture and architecture. Hours: not found.
+- Travel: Pink City to City Palace: 4 min by drive, 2.1 km.
+- Afternoon: Return to City Palace for any missed attractions. Why: To fully appreciate its grandeur. Hours: 9:30 AM - 5:30 PM.
+- Travel: City Palace to Jantar Mantar: 3 min by drive, 2.3 km.
+- Evening: Relax at a rooftop café nearby. Why: Enjoy the sunset views over the city. Hours: not found.
+
+Where to stay:
+- Rajputana Guest House (guest house, MI Road): ₹1,083 per night (estimate), rating 4.6/5 (estimate). Why: Family-run with home-cooked meals and good location near attractions.
+- Blue King (guest house, Bani Park): ₹954 per night (estimate), rating not found. Why: Features a sun terrace and free WiFi, praised for value.
+- Sainik Vishram grah (guest house, Bani Park): price not found, rating not found. Why: Offers budget-friendly accommodation for travelers.
+Recommended: Rajputana Guest House. Trade-off: Offers a higher guest rating and home-cooked meals compared to Blue King, but at a slightly higher price.
+
+Getting there and around:
+- Road: 1177.6 km, 14 h 28 min (source: geoapify routing).
+- Rail: 21 hours, ₹600 - ₹3,820 (estimate).
+- Flight: 1h 40m, ₹8,741 - ₹34,861 (estimate).
+- Local transport at destination: Auto-rickshaws, Ola/Uber, Jaipur Metro, City buses, Cycle-rickshaws.
+
+Missing info:
+- Mohan Restaurant: hours not found.
+- Pink City: hours not found.
+- Rooftop café: hours not found.
+- Specific prices and ratings for Sainik Vishram grah.
+```
+
 ## Current behavior and limitations
+
+- **Output variance:** Output quality varies between runs; attractions can miss far-away places or include occasional odd or generic entries.
+- **Single-chunk SSE delivery:** Because `fill_travel_times` post-processes missing `Travel:` lines after the supervisor finishes, the plan is sent as one SSE content event rather than token-by-token.
+- **No auth or automated tests:** There is no user authentication and no automated test suite.
 
 - **Research, not booking:** Hotel prices and rail, flight, and bus fares come from web research. There is no booking integration or live inventory check.
 - **Data can be incomplete:** Opening hours, ratings, prices, and route times may be unavailable. The current backend has no separate final validation stage, automatic currency conversion, or full-trip budget calculator.

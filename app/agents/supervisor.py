@@ -1,6 +1,6 @@
 from deepagents import CompiledSubAgent, create_deep_agent
 
-from app.config.settings import ChatOpenAI_LLM
+from app.config.settings import Supervisor_LLM
 from app.config.prompts import SUPERVISOR_PROMPT
 from app.agents.destination import destinations_agent
 from app.agents.itinerary import itinerary_agent
@@ -32,7 +32,7 @@ subagents = [
 
 def build_supervisor(checkpointer=None):
     return create_deep_agent(
-        model=ChatOpenAI_LLM,
+        model=Supervisor_LLM,
         system_prompt=SUPERVISOR_PROMPT,
         subagents=subagents,
         checkpointer=checkpointer,

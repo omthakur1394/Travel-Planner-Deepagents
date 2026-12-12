@@ -118,7 +118,7 @@ async def _search_around(lat: float, lng: float, category: str, radius_m: int, l
         },
     )
     places = [_format_place(f["properties"]) for f in data.get("features", [])]
-    named = [p for p in places if p["name"]]
+    named = [p for p in places if p["name"] and len(p["name"]) > 3]
     return named[:limit]
 
 
@@ -148,7 +148,7 @@ async def geocode_location(place_name: str) -> dict:
 async def search_places(
     city: str,
     category: str = "tourism.attraction",
-    radius_m: int = 5000,
+    radius_m: int = 15000,
     max_results: int = 8,
 ) -> list[dict] | dict:
     """Find places in a city by category. Categories: tourism.attraction, tourism.sights, entertainment.museum, leisure.park, catering.restaurant, catering.cafe, accommodation.hotel."""
