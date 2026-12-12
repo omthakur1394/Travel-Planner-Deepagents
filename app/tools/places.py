@@ -12,6 +12,8 @@ MAX_PLACES_PER_CALL = 3
 MAX_CONCURRENCY = 3
 SNIPPET_CHARS = 400
 ENRICH_SNIPPET_CHARS = 200
+_geoapify_semaphore = asyncio.Semaphore(2)
+_geocode_cache: dict[str, dict] = {}
 
 
 def _is_retryable(exc: BaseException) -> bool:
@@ -34,10 +36,11 @@ def _error(action: str, exc: Exception) -> dict:
 )
 async def _geoapify_get(path: str, params: dict) -> dict:
     query = {**params, "apiKey": GEOAPIFY_API_KEY}
-    async with httpx.AsyncClient(timeout=10.0) as client:
-        response = await client.get(f"{GEOAPIFY_URL}{path}", params=query)
-        response.raise_for_status()
-        return response.json()
+    async with _geoapify_semaphore:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = await client.get(f"{GEOAPIFY_URL}{path}", params=query)
+            response.raise_for_status()
+            return response.json()
 
 
 @retry(
@@ -92,11 +95,16 @@ def _format_enrichment(name: str, data: dict, snippet_chars: int = SNIPPET_CHARS
 
 
 async def _geocode(text: str) -> dict | None:
+    key = text.strip().lower()
+    if key in _geocode_cache:
+        return _geocode_cache[key]
     data = await _geoapify_get("/v1/geocode/search", {"text": text, "limit": 1, "format": "json"})
     results = data.get("results", [])
     if not results:
         return None
-    return {"lat": results[0]["lat"], "lng": results[0]["lon"], "name": results[0].get("formatted")}
+    result = {"lat": results[0]["lat"], "lng": results[0]["lon"], "name": results[0].get("formatted")}
+    _geocode_cache[key] = result
+    return result
 
 
 async def _search_around(lat: float, lng: float, category: str, radius_m: int, limit: int) -> list[dict]:
@@ -189,7 +197,7 @@ async def enrich_place(name: str, city: str) -> dict:
 
 @tool
 async def enrich_places(names: list[str], city: str) -> list[dict]:
-    """Pass at most 3 names"""
+    """Look up web info for up to 3 places in one city: reputation, highlights, and opening hours. Use it once per day for that day's stops."""
     semaphore = asyncio.Semaphore(MAX_CONCURRENCY)
     tasks = [_enrich_one(n, city, semaphore) for n in names[:MAX_PLACES_PER_CALL]]
     return await asyncio.gather(*tasks)

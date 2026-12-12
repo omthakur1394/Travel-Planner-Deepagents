@@ -1,5 +1,6 @@
 import json
 import os
+from datetime import date
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -59,7 +60,7 @@ async def plan(request: Request, req: PlanRequest):
     async def stream():
         chunks = []
         async for chunk, metadata in supervisor.astream(
-            {"messages": [("user", req.message)]},
+            {"messages": [("user", f"Today's date: {date.today()}. {req.message}")]},
             config=config,
             stream_mode="messages",
         ):
